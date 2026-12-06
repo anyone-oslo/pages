@@ -5,8 +5,8 @@ import { ReactNodeViewRenderer } from "@tiptap/react";
 import AsideView from "../views/AsideView";
 
 /**
- * Fact box. Stored as a bare <aside> so existing site CSS applies
- * (frittord has 198 of these). Holds any block content.
+ * Fact box. Stored as a bare <aside> so existing site CSS applies.
+ * Holds any block content.
  */
 export const Aside = Node.create({
   name: "aside",
