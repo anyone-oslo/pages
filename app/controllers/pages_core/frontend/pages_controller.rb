@@ -8,6 +8,7 @@ module PagesCore
 
       include PagesCore::Pages::PreviewController
       include PagesCore::Pages::RssController
+      include PagesCore::Pages::CanonicalUrl
 
       before_action :load_root_pages
       before_action :find_page_by_path, only: [:show]
@@ -28,30 +29,13 @@ module PagesCore
 
       def show
         respond_to do |format|
-          format.html { render_published_page(@page) }
+          format.html { render_page }
           format.json { render json: PageResource.new(@page).serialize }
           format.rss { render_page_rss(@page, page_param) }
         end
       end
 
       private
-
-      def canonical_path(page)
-        if page.redirects?
-          page.redirect_path(locale: page.locale)
-        else
-          page_path(page.locale, page)
-        end
-      end
-
-      def canonicalize_url
-        return if @page.redirects?
-        return if request.path == canonical_path(@page)
-        # Don't canonicalize if any unknown params are present
-        return if (params.keys - %w[controller action path locale id]).any?
-
-        redirect_to(canonical_path(@page), status: :moved_permanently)
-      end
 
       def render(*args)
         @already_rendered = true
@@ -120,7 +104,7 @@ module PagesCore
       end
 
       def require_page
-        return if @page
+        return if @page&.published?
 
         render_error 404
       end

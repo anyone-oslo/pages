@@ -13,10 +13,7 @@ on:
       - develop
   pull_request:
 permissions:
-  contents: write
-  issues: write
-  pull-requests: write
-  id-token: write
+  contents: read
 jobs:
   rubocop-test:
     name: Rubocop
@@ -25,7 +22,7 @@ jobs:
     if: "!contains(github.event.head_commit.message, '[ci skip]')"
     steps:
       - uses: actions/checkout@v6.1.0
-      - uses: ruby/setup-ruby@v1.327.0
+      - uses: ruby/setup-ruby@v1.345.0
         with:
           bundler-cache: true
           ruby-version: "4.0"
@@ -37,7 +34,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6.1.0
-      - uses: pnpm/action-setup@v6.1.0
+      - uses: pnpm/action-setup@v6.1.1
         with:
           version: latest
           run_install: true
@@ -49,7 +46,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6.1.0
-      - uses: pnpm/action-setup@v6.1.0
+      - uses: pnpm/action-setup@v6.1.1
         with:
           version: latest
           run_install: true
@@ -83,11 +80,11 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libpq-dev libvips42
-      - uses: pnpm/action-setup@v6.1.0
+      - uses: pnpm/action-setup@v6.1.1
         with:
           version: latest
           run_install: true
-      - uses: ruby/setup-ruby@v1.327.0
+      - uses: ruby/setup-ruby@v1.345.0
         with:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
@@ -106,6 +103,9 @@ jobs:
     needs: [rubocop-test, eslint-test, typescript-test, rspec-test]
     if: github.actor == 'dependabot[bot]'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
       - name: Enable auto-merge
         run: gh pr merge --auto --squash "$PR_URL"
@@ -115,25 +115,31 @@ jobs:
 
   notify-slack:
     name: Slack notification
-    if: "always() && github.ref == 'refs/heads/main' && !contains(github.event.head_commit.message, '[ci skip]')"
+    if: "always() && github.ref == 'refs/heads/main' && !contains(github.event.head_commit.message, '[ci skip]') && contains(needs.*.result, 'failure')"
     needs:
       - rubocop-test
       - eslint-test
       - typescript-test
       - rspec-test
     runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
     steps:
       - name: Prepare message
         id: message
-        uses: anyone-oslo/github-action-notify-slack@main
+        uses: anyone-oslo/github-action-notify-slack@980e9cd793ee14fba56065a55a7235d6dac91df8
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           run-id: ${{ github.run_id }}
           run-number: ${{ github.run_number }}
       - name: Send to Slack
         if: success()
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          MESSAGE: ${{ steps.message.outputs.message }}
         run: |
-          curl -X POST ${{ secrets.SLACK_WEBHOOK_URL}} -H "Content-type: application/json" --data '${{ steps.message.outputs.message }}'
+          curl -X POST "$SLACK_WEBHOOK_URL" -H "Content-type: application/json" --data "$MESSAGE"
 
   release-please:
     needs: [rubocop-test, eslint-test, typescript-test, rspec-test]
@@ -152,6 +158,9 @@ jobs:
     needs: release-please
     if: ${{ needs.release-please.outputs.release_created }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
     steps:
       - uses: actions/checkout@v6.1.0
         with:
@@ -160,11 +169,11 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libvips42
-      - uses: ruby/setup-ruby@v1.327.0
+      - uses: ruby/setup-ruby@v1.345.0
         with:
           ruby-version: "4.0"
           bundler-cache: true
-      - uses: pnpm/action-setup@v6.1.0
+      - uses: pnpm/action-setup@v6.1.1
         with:
           version: latest
           run_install: true
@@ -176,11 +185,14 @@ jobs:
     needs: release-please
     if: ${{ needs.release-please.outputs.release_created }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v6.1.0
         with:
           ref: ${{ needs.release-please.outputs.tag_name }}
-      - uses: pnpm/action-setup@v6.1.0
+      - uses: pnpm/action-setup@v6.1.1
         with:
           version: latest
           run_install: true

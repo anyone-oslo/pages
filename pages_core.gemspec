@@ -24,17 +24,18 @@ Gem::Specification.new do |s|
     "template.rb"
   ]
 
-  s.add_dependency "rails", ">= 6.0"
+  s.add_dependency "rails", ">= 8.1"
 
   s.add_dependency "actionpack-page_caching", ">= 1.1.0"
   s.add_dependency "alba"
   s.add_dependency "bcrypt"
   s.add_dependency "country_select", ">= 9.0.0"
   s.add_dependency "dis", "~> 2.2"
-  s.add_dependency "dynamic_image", ">= 3.1.1"
+  s.add_dependency "dynamic_image", ">= 3.4.0"
+  s.add_dependency "marcel", "~> 1.0"
   s.add_dependency "nokogiri"
   s.add_dependency "pastel"
-  s.add_dependency "pg_search"
+  s.add_dependency "pg_search", ">= 2.4.0"
   s.add_dependency "premailer-rails"
   s.add_dependency "progress_bar"
   s.add_dependency "RedCloth", "~> 4.3"
