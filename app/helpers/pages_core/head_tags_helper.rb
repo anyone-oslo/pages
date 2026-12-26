@@ -46,8 +46,10 @@ module PagesCore
     def meta_description(record = nil)
       description = content_for(:meta_description)
       description ||= record.meta_description if record.try(&:meta_description?)
-      description ||= record.excerpt if record.try(&:excerpt?)
-      strip_tags(description)&.strip
+      return strip_tags(description).strip if description
+      return unless record.try(&:excerpt?)
+
+      Nokogiri::HTML5.fragment(record.excerpt.to_html).text.strip
     end
 
     def meta_description_tag(content)

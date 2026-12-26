@@ -31,6 +31,15 @@ RSpec.describe PagesCore::HeadTagsHelper do
       expect(output.encoding).to eq(Encoding::UTF_8)
     end
 
+    it "uses the link text from a Textile excerpt in both descriptions" do
+      page = build(:page, excerpt: 'Send "post@example.com":mailto:post@example.com')
+
+      expect(helper.pages_meta_tags(page)).to include(
+        '<meta name="description" content="Send post@example.com">',
+        '<meta property="og:description" content="Send post@example.com">'
+      )
+    end
+
     context "with an image" do
       let(:image) { create(:image) }
       let(:page) { create(:page, meta_image: image) }
