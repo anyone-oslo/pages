@@ -22,10 +22,10 @@ jobs:
     if: "!contains(github.event.head_commit.message, '[ci skip]')"
     steps:
       - uses: actions/checkout@v6.1.0
-      - uses: ruby/setup-ruby@v1.349.0
+      - uses: ruby/setup-ruby@v1.353.0
         with:
           bundler-cache: true
-          ruby-version: "4.0"
+          ruby-version: "4.1"
       - name: Check code
         run: bundle exec rubocop
 
@@ -59,7 +59,7 @@ jobs:
     if: "!contains(github.event.head_commit.message, '[ci skip]')"
     strategy:
       matrix:
-        ruby: ["3.4", "4.0"]
+        ruby: ["3.4", "4.0", "4.1"]
     services:
       postgres:
         image: postgres:latest
@@ -84,7 +84,7 @@ jobs:
         with:
           version: latest
           run_install: true
-      - uses: ruby/setup-ruby@v1.349.0
+      - uses: ruby/setup-ruby@v1.353.0
         with:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
@@ -169,9 +169,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libvips42
-      - uses: ruby/setup-ruby@v1.349.0
+      - uses: ruby/setup-ruby@v1.353.0
         with:
-          ruby-version: "4.0"
+          ruby-version: "4.1"
           bundler-cache: true
       - uses: pnpm/action-setup@v6.1.1
         with:
